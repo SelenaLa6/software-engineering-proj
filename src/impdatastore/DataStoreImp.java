@@ -22,7 +22,12 @@ public class DataStoreImp implements DataStoreApi {
 
             Collection<Integer> loadedData = read(request.getLoadLocation());
             
-            return new LoadDataResponseImp(loadedData, LoadResponseCode.SUCCESS);
+            if (loadedData != null) {
+                return new LoadDataResponseImp(loadedData, LoadResponseCode.SUCCESS);
+            } else {
+                return new LoadDataResponseImp(null, LoadResponseCode.FAILURE);
+            }
+            
         
         } catch (Exception e) {
 
