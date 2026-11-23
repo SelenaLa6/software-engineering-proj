@@ -15,6 +15,10 @@ public class FileLocation implements DataLocation {
         this.wrappedFile = new File(pathname);
     }
 
+    public boolean exists() {
+        return wrappedFile.exists();
+    }
+
     // TODO: add proper exception handling
     @Override
     public Reader getReader(){
