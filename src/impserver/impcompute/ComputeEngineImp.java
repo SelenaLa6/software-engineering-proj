@@ -15,6 +15,19 @@ public class ComputeEngineImp implements ComputationApi {
     
         try {
 
+            if (request == null) {
+                // TODO: replace with descriptive response code
+                return new ComputeResponseImp(null, ComputeResponseCode.FAILURE);
+            }
+            if (request.getInputData() == null) {
+                // TODO: replace with descriptive response code
+                return new ComputeResponseImp(null, ComputeResponseCode.FAILURE);
+            }
+            if (request.getFieldDelim() == null) {
+                // TODO: replace with descriptive response code
+                return new ComputeResponseImp(null, ComputeResponseCode.FAILURE);
+            }
+
             FormatBuilder fb = new FormatBuilder()
                 .setFieldDelim(request.getFieldDelim())
                 .setOpenBlockDelim(request.getOpenBlockDelim())
