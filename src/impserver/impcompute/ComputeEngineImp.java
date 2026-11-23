@@ -93,7 +93,7 @@ public class ComputeEngineImp implements ComputationApi {
     /*
     Builder for the format function, since delimiters will differ between jobs.
     */
-    public class FormatBuilder {
+    private class FormatBuilder {
 
         private String fieldDelim;
         private String recordDelim;
