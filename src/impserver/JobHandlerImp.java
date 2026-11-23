@@ -35,57 +35,81 @@ public class JobHandlerImp implements JobHandlerApi {
     */
     public SubmitJobResponse runJob(SubmitJobRequest request) {
 
-        // Ask DataStore to load
-        LoadDataRequest loadReq = new LoadDataRequestImp(request.getSource());
-        LoadDataResponse loadResp = dataStore.load(loadReq);
+        try {
 
-        // If successfully loaded, try to pass to ComputeEngine
-        if (loadResp.getResponseCode().successful) {
+            if (request == null) {
+                // TODO: replace with descriptive response code
+                return new SubmitJobResponseImp(JobResponseCode.FAILURE);
+            }
+            if (request.getSource() == null) {
+                // TODO: replace with descriptive response code
+                return new SubmitJobResponseImp(JobResponseCode.FAILURE);
+            }
+            if (request.getDestination() == null) {
+                // TODO: replace with descriptive response code
+                return new SubmitJobResponseImp(JobResponseCode.FAILURE);
+            }
+            if (request.getDelimiters() == null) {
+                // TODO: replace with descriptive response code
+                return new SubmitJobResponseImp(JobResponseCode.FAILURE);
+            }
 
-            List<String> delims = request.getDelimiters();
+            // Ask DataStore to load
+            LoadDataRequest loadReq = new LoadDataRequestImp(request.getSource());
+            LoadDataResponse loadResp = dataStore.load(loadReq);
 
-            /*
-            Delimiters in List format must be in this order:
-            0 - Field
-            1 - Record
-            2 - Open block
-            3 - Close block
-            Missing delimiters are treated as null.
-            null delimiter is effectively an empty string.
-            May want to change how delimiters are handled in SubmitJobRequest.
-            */
-            ComputeRequest computeReq = new ComputeRequestImp(
-                loadResp.getData(),
-                getDelimSafely(delims, 0),
-                getDelimSafely(delims, 1),
-                getDelimSafely(delims, 2),
-                getDelimSafely(delims, 3)
-            );
+            // If successfully loaded, try to pass to ComputeEngine
+            if (loadResp.getResponseCode().successful) {
 
-            ComputeResponse computeResp = computeEngine.compute(computeReq);
+                List<String> delims = request.getDelimiters();
 
-            // If successfully computed, ask DataStore to store
-            if (computeResp.getResponseCode().successful) {
+                /*
+                Delimiters in List format must be in this order:
+                0 - Field
+                1 - Record
+                2 - Open block
+                3 - Close block
+                Missing delimiters are treated as null.
+                null delimiter is effectively an empty string.
+                May want to change how delimiters are handled in SubmitJobRequest.
+                */
+                ComputeRequest computeReq = new ComputeRequestImp(
+                    loadResp.getData(),
+                    getDelimSafely(delims, 0),
+                    getDelimSafely(delims, 1),
+                    getDelimSafely(delims, 2),
+                    getDelimSafely(delims, 3)
+                );
 
-                Collection<String> output = computeResp.getOutput();
+                ComputeResponse computeResp = computeEngine.compute(computeReq);
 
-                StoreDataRequest storeReq = new StoreDataRequestImp(
-                    request.getDestination(),
-                    output);
+                // If successfully computed, ask DataStore to store
+                if (computeResp.getResponseCode().successful) {
 
-                StoreDataResponse storeResp = dataStore.store(storeReq);
+                    Collection<String> output = computeResp.getOutput();
 
-                // If successfully stored, job was run successfully
-                if (storeResp.getResponseCode().successful) {
-                    return new SubmitJobResponseImp(JobResponseCode.SUCCESS);
+                    StoreDataRequest storeReq = new StoreDataRequestImp(
+                        request.getDestination(),
+                        output);
+
+                    StoreDataResponse storeResp = dataStore.store(storeReq);
+
+                    // If successfully stored, job was run successfully
+                    if (storeResp.getResponseCode().successful) {
+                        return new SubmitJobResponseImp(JobResponseCode.SUCCESS);
+                    }
+
                 }
 
             }
 
+            // Otherwise, job failed
+            return new SubmitJobResponseImp(JobResponseCode.FAILURE);
+        
+        } catch (Exception e) {
+            return new SubmitJobResponseImp(JobResponseCode.FAILURE);
         }
 
-        // Otherwise, job failed
-        return new SubmitJobResponseImp(JobResponseCode.FAILURE);
     }
 
     /*
