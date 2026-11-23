@@ -15,11 +15,10 @@ public class ComputeEngineImp implements ComputationApi {
     
         try {
 
-            if (request == null) {
-                return new ComputeResponseImp(null, ComputeResponseCode.FAILURE);
-            }
-            if (request.getInputData() == null) {
-                return new ComputeResponseImp(null, ComputeResponseCode.FAILURE);
+            if (request == null || 
+                request.getInputData() == null
+            ) {
+                return new ComputeResponseImp(null, ComputeResponseCode.MISSING_PARAMETER_OR_INFO);
             }
 
             /*

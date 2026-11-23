@@ -4,6 +4,7 @@ public enum ComputeResponseCode {
     
     SUCCESS(true),
     FAILURE(false),
+    MISSING_PARAMETER_OR_INFO(false),
     MISSING_DELIMITER(false);
 
     public final boolean successful;
