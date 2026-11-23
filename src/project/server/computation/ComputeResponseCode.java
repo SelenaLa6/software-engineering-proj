@@ -3,7 +3,8 @@ package project.server.computation;
 public enum ComputeResponseCode {
     
     SUCCESS(true),
-    FAILURE(false);
+    FAILURE(false),
+    MISSING_DELIMITER(false);
 
     public final boolean successful;
 

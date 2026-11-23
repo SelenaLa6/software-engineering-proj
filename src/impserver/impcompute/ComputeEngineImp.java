@@ -16,16 +16,20 @@ public class ComputeEngineImp implements ComputationApi {
         try {
 
             if (request == null) {
-                // TODO: replace with descriptive response code
                 return new ComputeResponseImp(null, ComputeResponseCode.FAILURE);
             }
             if (request.getInputData() == null) {
-                // TODO: replace with descriptive response code
                 return new ComputeResponseImp(null, ComputeResponseCode.FAILURE);
             }
-            if (request.getFieldDelim() == null) {
-                // TODO: replace with descriptive response code
-                return new ComputeResponseImp(null, ComputeResponseCode.FAILURE);
+
+            /*
+            Block delimiters are not checked; they are optional.
+            However, field and record delimiters are required and should be non-empty.
+            */
+            if (request.getFieldDelim() == null || request.getFieldDelim().equals("") ||
+                request.getRecordDelim() == null || request.getFieldDelim().equals("")
+            ) {
+                return new ComputeResponseImp(null, ComputeResponseCode.MISSING_DELIMITER);
             }
 
             FormatBuilder fb = new FormatBuilder()
