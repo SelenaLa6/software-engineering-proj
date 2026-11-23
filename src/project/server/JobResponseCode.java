@@ -3,7 +3,8 @@ package project.server;
 public enum JobResponseCode {
     
     SUCCESS(true),
-    FAILURE(false);
+    FAILURE(false),
+    MISSING_PARAMETER_OR_INFO(false);
 
     public final boolean successful;
 

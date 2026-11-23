@@ -37,21 +37,12 @@ public class JobHandlerImp implements JobHandlerApi {
 
         try {
 
-            if (request == null) {
-                // TODO: replace with descriptive response code
-                return new SubmitJobResponseImp(JobResponseCode.FAILURE);
-            }
-            if (request.getSource() == null) {
-                // TODO: replace with descriptive response code
-                return new SubmitJobResponseImp(JobResponseCode.FAILURE);
-            }
-            if (request.getDestination() == null) {
-                // TODO: replace with descriptive response code
-                return new SubmitJobResponseImp(JobResponseCode.FAILURE);
-            }
-            if (request.getDelimiters() == null) {
-                // TODO: replace with descriptive response code
-                return new SubmitJobResponseImp(JobResponseCode.FAILURE);
+            if (request == null ||
+                request.getSource() == null ||
+                request.getDestination() == null ||
+                request.getDelimiters() == null
+            ) {
+                return new SubmitJobResponseImp(JobResponseCode.MISSING_PARAMETER_OR_INFO);
             }
 
             // Ask DataStore to load
