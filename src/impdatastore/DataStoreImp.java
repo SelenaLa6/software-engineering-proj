@@ -21,11 +21,11 @@ public class DataStoreImp implements DataStoreApi {
         try {
 
             if (request == null) {
-                // TODO: unique response code
+                // TODO: replace with descriptive response code
                 return new LoadDataResponseImp(null, LoadResponseCode.FAILURE);
             }
             if (request.getLoadLocation() == null) {
-                // TODO: unique response code
+                // TODO: replace with descriptive response code
                 return new LoadDataResponseImp(null, LoadResponseCode.FAILURE);
             }
 
@@ -51,15 +51,15 @@ public class DataStoreImp implements DataStoreApi {
         try {
 
             if (request == null) {
-                // TODO: unique response code
+                // TODO: replace with descriptive response code
                 return new StoreDataResponseImp(StoreResponseCode.FAILURE);
             }
             if (request.getData() == null) {
-                // TODO: unique response code
+                // TODO: replace with descriptive response code
                 return new StoreDataResponseImp(StoreResponseCode.FAILURE);
             }
             if (request.getStoreLocation() == null) {
-                // TODO: unique response code
+                // TODO: replace with descriptive response code
                 return new StoreDataResponseImp(StoreResponseCode.FAILURE);
             }
 
