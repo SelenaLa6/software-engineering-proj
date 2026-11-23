@@ -20,6 +20,15 @@ public class DataStoreImp implements DataStoreApi {
 
         try {
 
+            if (request == null) {
+                // TODO: unique response code
+                return new LoadDataResponseImp(null, LoadResponseCode.FAILURE);
+            }
+            if (request.getLoadLocation() == null) {
+                // TODO: unique response code
+                return new LoadDataResponseImp(null, LoadResponseCode.FAILURE);
+            }
+
             Collection<Integer> loadedData = read(request.getLoadLocation());
             
             if (loadedData != null) {
@@ -40,6 +49,19 @@ public class DataStoreImp implements DataStoreApi {
     public StoreDataResponse store(StoreDataRequest request) {
 
         try {
+
+            if (request == null) {
+                // TODO: unique response code
+                return new StoreDataResponseImp(StoreResponseCode.FAILURE);
+            }
+            if (request.getData() == null) {
+                // TODO: unique response code
+                return new StoreDataResponseImp(StoreResponseCode.FAILURE);
+            }
+            if (request.getStoreLocation() == null) {
+                // TODO: unique response code
+                return new StoreDataResponseImp(StoreResponseCode.FAILURE);
+            }
 
             Collection<String> dataToWrite = request.getData();
             Boolean writeSuccessful = write(request.getStoreLocation(), dataToWrite);
