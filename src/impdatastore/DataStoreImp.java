@@ -20,10 +20,9 @@ public class DataStoreImp implements DataStoreApi {
 
         try {
 
-            if (request == null) {
-                return new LoadDataResponseImp(null, LoadResponseCode.MISSING_PARAMETER_OR_INFO);
-            }
-            if (request.getLoadLocation() == null) {
+            if (request == null ||
+                request.getLoadLocation() == null
+            ) {
                 return new LoadDataResponseImp(null, LoadResponseCode.MISSING_PARAMETER_OR_INFO);
             }
 
@@ -52,13 +51,10 @@ public class DataStoreImp implements DataStoreApi {
 
         try {
 
-            if (request == null) {
-                return new StoreDataResponseImp(StoreResponseCode.MISSING_PARAMETER_OR_INFO);
-            }
-            if (request.getData() == null) {
-                return new StoreDataResponseImp(StoreResponseCode.MISSING_PARAMETER_OR_INFO);
-            }
-            if (request.getStoreLocation() == null) {
+            if (request == null ||
+                request.getData() == null ||
+                request.getStoreLocation() == null
+            ) {
                 return new StoreDataResponseImp(StoreResponseCode.MISSING_PARAMETER_OR_INFO);
             }
 
