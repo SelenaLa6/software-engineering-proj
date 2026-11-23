@@ -3,7 +3,8 @@ package project.datastore;
 public enum LoadResponseCode {
     
     SUCCESS(true),
-    FAILURE(false);
+    FAILURE(false),
+    LOCATION_NOT_FOUND(false);
 
     public final boolean successful;
 

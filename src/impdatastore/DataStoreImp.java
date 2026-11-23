@@ -29,6 +29,10 @@ public class DataStoreImp implements DataStoreApi {
                 return new LoadDataResponseImp(null, LoadResponseCode.FAILURE);
             }
 
+            if (!request.getLoadLocation().exists()) {
+                return new LoadDataResponseImp(null, LoadResponseCode.LOCATION_NOT_FOUND);
+            }
+
             Collection<Integer> loadedData = read(request.getLoadLocation());
             
             if (loadedData != null) {
@@ -59,8 +63,12 @@ public class DataStoreImp implements DataStoreApi {
                 return new StoreDataResponseImp(StoreResponseCode.FAILURE);
             }
             if (request.getStoreLocation() == null) {
-                // TODO: replace with descriptive response code
+                // TODO: add a unique response code
                 return new StoreDataResponseImp(StoreResponseCode.FAILURE);
+            }
+
+            if (!request.getStoreLocation().exists()) {
+                return new StoreDataResponseImp(StoreResponseCode.LOCATION_NOT_FOUND);
             }
 
             Collection<String> dataToWrite = request.getData();

@@ -18,4 +18,10 @@ class InMemInputConfig implements DataLocation {
           // TODO Auto-generated method stub
           throw new UnsupportedOperationException("Unimplemented method 'getWriter'");
      }
+
+     @Override
+     public boolean exists() {
+          // TODO Auto-generated method stub
+          throw new UnsupportedOperationException("Unimplemented method 'exists'");
+     }
 }
