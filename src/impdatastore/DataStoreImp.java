@@ -75,6 +75,10 @@ public class DataStoreImp implements DataStoreApi {
                 return new StoreDataResponseImp(StoreResponseCode.FAILURE);
             }
 
+        } catch (IllegalArgumentException e) {
+
+            return new StoreDataResponseImp(StoreResponseCode.INCOMPATIBLE_DATA_LOCATION);
+
         } catch (Exception e) {
 
             return new StoreDataResponseImp(StoreResponseCode.FAILURE);
@@ -120,12 +124,12 @@ public class DataStoreImp implements DataStoreApi {
         }
     }
 
-    private Boolean write(DataLocation dl, Collection<String> dataToWrite) {
+    private Boolean write(DataLocation dl, Collection<String> dataToWrite) throws IOException {
 
-        if (dl instanceof FileLocation) {
-            
-            try {
+        try {
 
+            if (dl instanceof FileLocation) {
+                
                 FileWriter writer = (FileWriter) dl.getWriter();
 
                 for (String str : dataToWrite) {
@@ -136,14 +140,13 @@ public class DataStoreImp implements DataStoreApi {
 
                 return true;
 
-            } catch (Exception e) {
-                return false;
+            } else {
+                throw new IllegalArgumentException("No behavior defined for " + dl.getClass());
             }
 
-        } else {
-            return false;
+        } catch (Exception e) {
+            throw e;
         }
-
     }
 
 }
