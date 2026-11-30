@@ -15,20 +15,22 @@ public class ComputeEngineImp implements ComputationApi {
     
         try {
 
-            if (request == null || 
-                request.getInputData() == null
-            ) {
-                return new ComputeResponseImp(null, ComputeResponseCode.MISSING_PARAMETER_OR_INFO);
+            if (request == null ) {
+                return new ComputeResponseImp(null, ComputeResponseCode.MISSING_PARAMETER_OR_INFO, "Missing request");
+            }
+            if (request.getInputData() == null) {
+                return new ComputeResponseImp(null, ComputeResponseCode.MISSING_PARAMETER_OR_INFO, "Missing input data");
             }
 
             /*
             Block delimiters are not checked; they are optional.
             However, field and record delimiters are required and should be non-empty.
             */
-            if (request.getFieldDelim() == null || request.getFieldDelim().equals("") ||
-                request.getRecordDelim() == null || request.getRecordDelim().equals("")
-            ) {
-                return new ComputeResponseImp(null, ComputeResponseCode.MISSING_DELIMITER);
+            if (request.getFieldDelim() == null || request.getFieldDelim().equals("")) {
+                return new ComputeResponseImp(null, ComputeResponseCode.MISSING_DELIMITER, "Missing field delimiter");
+            }
+            if (request.getRecordDelim() == null || request.getRecordDelim().equals("")) {
+                return new ComputeResponseImp(null, ComputeResponseCode.MISSING_DELIMITER, "Missing record delimiter");
             }
 
             FormatBuilder fb = new FormatBuilder()
@@ -55,17 +57,11 @@ public class ComputeEngineImp implements ComputationApi {
 
         } catch (IllegalArgumentException e) {
         
-            return new ComputeResponseImp(
-                null,
-                ComputeResponseCode.ILLEGAL_INPUT
-            );
+            return new ComputeResponseImp(null, ComputeResponseCode.ILLEGAL_INPUT, e.getMessage());
             
         } catch (Exception e) {
 
-            return new ComputeResponseImp(
-                null,
-                ComputeResponseCode.FAILURE
-            );
+            return new ComputeResponseImp(null, ComputeResponseCode.FAILURE, e.getMessage());
 
         }
 
@@ -76,7 +72,7 @@ public class ComputeEngineImp implements ComputationApi {
     */
     private Function<Integer, Map.Entry<Integer,Integer>> mapNthDigit = (n) -> {
         if (n < 1) {
-            throw new IllegalArgumentException("Argument must be positive integer");
+            throw new IllegalArgumentException("Argument must be a positive integer");
         }
         Integer nthDigit = getNthDigit(n);
         Map.Entry<Integer,Integer> pair = Map.entry(n, nthDigit);
