@@ -4,5 +4,6 @@ public interface ComputeResponse {
     
     ComputeResponseCode getResponseCode();
     Collection<String> getOutput();
+    String getMessage();
 
 }
