@@ -49,56 +49,59 @@ public class JobHandlerImp implements JobHandlerApi {
             LoadDataRequest loadReq = new LoadDataRequestImp(request.getSource());
             LoadDataResponse loadResp = dataStore.load(loadReq);
 
+            //  Check if data was loaded correctly
+            if (!loadResp.getResponseCode().successful) {
+                return new SubmitJobResponseImp(JobResponseCode.LOAD_FAILURE);
+            }
+            
             // If successfully loaded, try to pass to ComputeEngine
-            if (loadResp.getResponseCode().successful) {
+            List<String> delims = request.getDelimiters();
 
-                List<String> delims = request.getDelimiters();
+            /*
+            Delimiters in List format must be in this order:
+            0 - Field
+            1 - Record
+            2 - Open block
+            3 - Close block
+            Missing delimiters are treated as null.
+            null delimiter is effectively an empty string.
+            May want to change how delimiters are handled in SubmitJobRequest.
+            */
+            ComputeRequest computeReq = new ComputeRequestImp(
+                loadResp.getData(),
+                getDelimSafely(delims, 0),
+                getDelimSafely(delims, 1),
+                getDelimSafely(delims, 2),
+                getDelimSafely(delims, 3)
+            );
 
-                /*
-                Delimiters in List format must be in this order:
-                0 - Field
-                1 - Record
-                2 - Open block
-                3 - Close block
-                Missing delimiters are treated as null.
-                null delimiter is effectively an empty string.
-                May want to change how delimiters are handled in SubmitJobRequest.
-                */
-                ComputeRequest computeReq = new ComputeRequestImp(
-                    loadResp.getData(),
-                    getDelimSafely(delims, 0),
-                    getDelimSafely(delims, 1),
-                    getDelimSafely(delims, 2),
-                    getDelimSafely(delims, 3)
-                );
+            ComputeResponse computeResp = computeEngine.compute(computeReq);
 
-                ComputeResponse computeResp = computeEngine.compute(computeReq);
-
-                // If successfully computed, ask DataStore to store
-                if (computeResp.getResponseCode().successful) {
-
-                    Collection<String> output = computeResp.getOutput();
-
-                    StoreDataRequest storeReq = new StoreDataRequestImp(
-                        request.getDestination(),
-                        output);
-
-                    StoreDataResponse storeResp = dataStore.store(storeReq);
-
-                    // If successfully stored, job was run successfully
-                    if (storeResp.getResponseCode().successful) {
-                        return new SubmitJobResponseImp(JobResponseCode.SUCCESS);
-                    }
-
-                }
-
+            // Check if computation occurred successfully
+            if (!computeResp.getResponseCode().successful) {
+                return new SubmitJobResponseImp(JobResponseCode.COMPUTE_FAILURE);
             }
 
-            // Otherwise, job failed
-            return new SubmitJobResponseImp(JobResponseCode.FAILURE);
+            // If successfully computed, ask DataStore to store
+            Collection<String> output = computeResp.getOutput();
+
+            StoreDataRequest storeReq = new StoreDataRequestImp(
+                request.getDestination(),
+                output);
+
+            StoreDataResponse storeResp = dataStore.store(storeReq);
+
+            // Check if data was stored correctly
+            if (!storeResp.getResponseCode().successful) {
+                return new SubmitJobResponseImp(JobResponseCode.STORE_FAILURE);
+            } else {
+                return new SubmitJobResponseImp(JobResponseCode.SUCCESS);
+            }
         
         } catch (Exception e) {
+
             return new SubmitJobResponseImp(JobResponseCode.FAILURE);
+        
         }
 
     }
@@ -106,7 +109,7 @@ public class JobHandlerImp implements JobHandlerApi {
     /*
     Used to prevent IndexOutOfBoundsException when accessing delimiters
     from a List in order to construct a ComputeRequest.
-    null is used to represent a missing delimiter.
+    null is interpreted as a missing delimiter.
     */
     private String getDelimSafely(List<String> delims, int i) {
 

@@ -4,7 +4,10 @@ public enum JobResponseCode {
     
     SUCCESS(true),
     FAILURE(false),
-    MISSING_PARAMETER_OR_INFO(false);
+    MISSING_PARAMETER_OR_INFO(false),
+    LOAD_FAILURE(false),
+    COMPUTE_FAILURE(false),
+    STORE_FAILURE(false);
 
     public final boolean successful;
 
