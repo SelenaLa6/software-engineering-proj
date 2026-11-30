@@ -2,6 +2,7 @@ package impdatastore;
 import java.io.FileReader;
 import java.io.FileWriter;
 import java.io.IOException;
+import java.io.Reader;
 import java.util.ArrayList;
 import java.util.Collection;
 
@@ -21,14 +22,14 @@ public class DataStoreImp implements DataStoreApi {
 
         try {
 
-            if (request == null ||
-                request.getLoadLocation() == null
-            ) {
-                return new LoadDataResponseImp(null, LoadResponseCode.MISSING_PARAMETER_OR_INFO);
+            if (request == null) {
+                return new LoadDataResponseImp(null, LoadResponseCode.MISSING_PARAMETER_OR_INFO, "Missing request");
             }
-
+            if (request.getLoadLocation() == null) {
+                return new LoadDataResponseImp(null, LoadResponseCode.MISSING_PARAMETER_OR_INFO, "Missing DataLocation");
+            }
             if (!request.getLoadLocation().exists()) {
-                return new LoadDataResponseImp(null, LoadResponseCode.LOCATION_NOT_FOUND);
+                return new LoadDataResponseImp(null, LoadResponseCode.LOCATION_NOT_FOUND, "Specified location does not exist");
             }
 
             Collection<Integer> loadedData = read(request.getLoadLocation());
@@ -41,11 +42,11 @@ public class DataStoreImp implements DataStoreApi {
             
         } catch (IllegalArgumentException e) {
 
-            return new LoadDataResponseImp(null, LoadResponseCode.INCOMPATIBLE_DATA_LOCATION);
+            return new LoadDataResponseImp(null, LoadResponseCode.INCOMPATIBLE_DATA_LOCATION, e.getMessage());
 
         } catch (Exception e) {
 
-            return new LoadDataResponseImp(null, LoadResponseCode.FAILURE);
+            return new LoadDataResponseImp(null, LoadResponseCode.FAILURE, e.getMessage());
 
         }
         
@@ -55,49 +56,49 @@ public class DataStoreImp implements DataStoreApi {
 
         try {
 
-            if (request == null ||
-                request.getData() == null ||
-                request.getStoreLocation() == null
-            ) {
-                return new StoreDataResponseImp(StoreResponseCode.MISSING_PARAMETER_OR_INFO);
+            if (request == null) {
+                return new StoreDataResponseImp(StoreResponseCode.MISSING_PARAMETER_OR_INFO, "Missing request");
             }
-
+            if (request.getData() == null) {
+                return new StoreDataResponseImp(StoreResponseCode.MISSING_PARAMETER_OR_INFO, "Missing data to store");
+            }
+            if (request.getStoreLocation() == null) {
+                return new StoreDataResponseImp(StoreResponseCode.MISSING_PARAMETER_OR_INFO, "Missing DataLocation");
+            }
             if (!request.getStoreLocation().exists()) {
-                return new StoreDataResponseImp(StoreResponseCode.LOCATION_NOT_FOUND);
+                return new StoreDataResponseImp(StoreResponseCode.LOCATION_NOT_FOUND, "Specified location does not exist");
             }
 
             Collection<String> dataToWrite = request.getData();
-            Boolean writeSuccessful = write(request.getStoreLocation(), dataToWrite);
+            write(request.getStoreLocation(), dataToWrite);
 
-            if (writeSuccessful) {
-                return new StoreDataResponseImp(StoreResponseCode.SUCCESS);
-            } else {
-                return new StoreDataResponseImp(StoreResponseCode.FAILURE);
-            }
+            return new StoreDataResponseImp(StoreResponseCode.SUCCESS);
 
         } catch (IllegalArgumentException e) {
 
-            return new StoreDataResponseImp(StoreResponseCode.INCOMPATIBLE_DATA_LOCATION);
+            return new StoreDataResponseImp(StoreResponseCode.INCOMPATIBLE_DATA_LOCATION, e.getMessage());
 
         } catch (Exception e) {
 
-            return new StoreDataResponseImp(StoreResponseCode.FAILURE);
+            return new StoreDataResponseImp(StoreResponseCode.FAILURE, e.getMessage());
 
         }
     }
 
     private Collection<Integer> read(DataLocation dl) throws IOException {
         
+        Reader reader = dl.getReader();
+
         try {
 
             if (dl instanceof FileLocation) {
 
-                FileReader reader = (FileReader) dl.getReader();
+                FileReader fileReader = (FileReader) reader;
                 Collection<Integer> data = new ArrayList<>();
                 String token = "";
 
-                while (reader.ready()) {
-                    Character c = Character.toChars(reader.read())[0];
+                while (fileReader.ready()) {
+                    Character c = Character.toChars(fileReader.read())[0];
                     if (Character.isDigit(c)) {
                         token = token + c;
                     } else if (!token.isEmpty()) {
@@ -112,7 +113,7 @@ public class DataStoreImp implements DataStoreApi {
                     data.add(num);
                 }
 
-                reader.close();
+                fileReader.close();
                 return data;
 
             } else {
@@ -121,10 +122,12 @@ public class DataStoreImp implements DataStoreApi {
 
         } catch (Exception e) {
             throw e;
+        } finally {
+            reader.close();
         }
     }
 
-    private Boolean write(DataLocation dl, Collection<String> dataToWrite) throws IOException {
+    private void write(DataLocation dl, Collection<String> dataToWrite) throws IOException {
 
         try {
 
@@ -137,8 +140,6 @@ public class DataStoreImp implements DataStoreApi {
                 }
 
                 writer.close();
-
-                return true;
 
             } else {
                 throw new IllegalArgumentException("No behavior defined for " + dl.getClass());
