@@ -1,6 +1,7 @@
 package impdatastore;
 import java.io.FileReader;
 import java.io.FileWriter;
+import java.io.IOException;
 import java.util.ArrayList;
 import java.util.Collection;
 
@@ -38,7 +39,10 @@ public class DataStoreImp implements DataStoreApi {
                 return new LoadDataResponseImp(null, LoadResponseCode.FAILURE);
             }
             
-        
+        } catch (IllegalArgumentException e) {
+
+            return new LoadDataResponseImp(null, LoadResponseCode.INCOMPATIBLE_DATA_LOCATION);
+
         } catch (Exception e) {
 
             return new LoadDataResponseImp(null, LoadResponseCode.FAILURE);
@@ -78,11 +82,11 @@ public class DataStoreImp implements DataStoreApi {
         }
     }
 
-    private Collection<Integer> read(DataLocation dl){
+    private Collection<Integer> read(DataLocation dl) throws IOException {
         
-        if (dl instanceof FileLocation) {
-            
-            try {
+        try {
+
+            if (dl instanceof FileLocation) {
 
                 FileReader reader = (FileReader) dl.getReader();
                 Collection<Integer> data = new ArrayList<>();
@@ -107,12 +111,12 @@ public class DataStoreImp implements DataStoreApi {
                 reader.close();
                 return data;
 
-            } catch (Exception e) {
-                return null;
+            } else {
+                throw new IllegalArgumentException("No behavior defined for " + dl.getClass());
             }
 
-        } else {
-            return null;
+        } catch (Exception e) {
+            throw e;
         }
     }
 
