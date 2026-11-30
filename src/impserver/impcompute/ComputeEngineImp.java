@@ -129,22 +129,26 @@ public class ComputeEngineImp implements ComputationApi {
 
         public Function<Map.Entry<Integer,Integer>,String> build() {
 
-            StringBuilder sb = new StringBuilder()
-                .append(openBlockDelim)
-                .append("%d")
-                .append(fieldDelim)
-                .append("%d")
-                .append(closeBlockDelim)
-                .append(recordDelim);
+            try {
+                StringBuilder sb = new StringBuilder()
+                    .append(openBlockDelim)
+                    .append("%d")
+                    .append(fieldDelim)
+                    .append("%d")
+                    .append(closeBlockDelim)
+                    .append(recordDelim);
 
-            return (pair) -> {
-                String format = new String(sb);
-                return String.format(
-                    format,
-                    pair.getKey(),
-                    pair.getValue()
-                );
-            };
+                return (pair) -> {
+                    String format = new String(sb);
+                    return String.format(
+                        format,
+                        pair.getKey(),
+                        pair.getValue()
+                    );
+                };
+            } catch (Exception e) {
+                throw e;
+            }
 
         }
 
