@@ -25,7 +25,8 @@ import java.util.Collection;
 import java.util.List;
 
 public class TestJobHandlerImp {
-    
+
+    @SuppressWarnings ("unchecked")
     @Test
     public void jobHandlerSmokeTest() {
 
@@ -41,7 +42,7 @@ public class TestJobHandlerImp {
 
         when(mockLoadResponse.getResponseCode())
             .thenReturn(LoadResponseCode.SUCCESS);
-
+ 
         when(mockLoadResponse.getData())
                 .thenReturn((Collection<Integer>) mock(Collection.class));
 
