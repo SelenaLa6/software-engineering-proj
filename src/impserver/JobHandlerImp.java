@@ -31,18 +31,22 @@ public class JobHandlerImp implements JobHandlerApi {
 
     /*
     Only returns response code of SUCCESS if all steps of process were also successful.
-    No response codes with more info yet, like if file didn't exist.
     */
     public SubmitJobResponse runJob(SubmitJobRequest request) {
 
         try {
 
-            if (request == null ||
-                request.getSource() == null ||
-                request.getDestination() == null ||
-                request.getDelimiters() == null
-            ) {
-                return new SubmitJobResponseImp(JobResponseCode.MISSING_PARAMETER_OR_INFO);
+            if (request == null) {
+                return new SubmitJobResponseImp(JobResponseCode.MISSING_PARAMETER_OR_INFO, "Missing request");
+            }
+            if (request.getSource() == null) {
+                return new SubmitJobResponseImp(JobResponseCode.MISSING_PARAMETER_OR_INFO, "Missing input source");
+            }
+            if (request.getDestination() == null) {
+                return new SubmitJobResponseImp(JobResponseCode.MISSING_PARAMETER_OR_INFO, "Missing output destination");
+            }
+            if (request.getDelimiters() == null) {
+                return new SubmitJobResponseImp(JobResponseCode.MISSING_PARAMETER_OR_INFO, "Missing delimiters");
             }
 
             // Ask DataStore to load
@@ -51,7 +55,7 @@ public class JobHandlerImp implements JobHandlerApi {
 
             //  Check if data was loaded correctly
             if (!loadResp.getResponseCode().successful) {
-                return new SubmitJobResponseImp(JobResponseCode.LOAD_FAILURE);
+                return new SubmitJobResponseImp(JobResponseCode.LOAD_FAILURE, loadResp.getMessage());
             }
             
             // If successfully loaded, try to pass to ComputeEngine
@@ -79,7 +83,7 @@ public class JobHandlerImp implements JobHandlerApi {
 
             // Check if computation occurred successfully
             if (!computeResp.getResponseCode().successful) {
-                return new SubmitJobResponseImp(JobResponseCode.COMPUTE_FAILURE);
+                return new SubmitJobResponseImp(JobResponseCode.COMPUTE_FAILURE, computeResp.getMessage());
             }
 
             // If successfully computed, ask DataStore to store
@@ -93,14 +97,14 @@ public class JobHandlerImp implements JobHandlerApi {
 
             // Check if data was stored correctly
             if (!storeResp.getResponseCode().successful) {
-                return new SubmitJobResponseImp(JobResponseCode.STORE_FAILURE);
+                return new SubmitJobResponseImp(JobResponseCode.STORE_FAILURE, storeResp.getMessage());
             } else {
                 return new SubmitJobResponseImp(JobResponseCode.SUCCESS);
             }
         
         } catch (Exception e) {
 
-            return new SubmitJobResponseImp(JobResponseCode.FAILURE);
+            return new SubmitJobResponseImp(JobResponseCode.FAILURE, e.getMessage());
         
         }
 
