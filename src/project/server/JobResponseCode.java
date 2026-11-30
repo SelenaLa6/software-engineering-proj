@@ -7,7 +7,8 @@ public enum JobResponseCode {
     MISSING_PARAMETER_OR_INFO(false),
     LOAD_FAILURE(false),
     COMPUTE_FAILURE(false),
-    STORE_FAILURE(false);
+    STORE_FAILURE(false),
+    MISSING_API(false);
 
     public final boolean successful;
 

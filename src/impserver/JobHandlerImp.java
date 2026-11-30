@@ -36,6 +36,13 @@ public class JobHandlerImp implements JobHandlerApi {
 
         try {
 
+            if (dataStore == null) {
+                return new SubmitJobResponseImp(JobResponseCode.MISSING_API, "Missing data store API");
+            }
+            if (computeEngine == null) {
+                return new SubmitJobResponseImp(JobResponseCode.MISSING_API, "Missing compute engine API");
+            }
+
             if (request == null) {
                 return new SubmitJobResponseImp(JobResponseCode.MISSING_PARAMETER_OR_INFO, "Missing request");
             }
