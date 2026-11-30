@@ -26,7 +26,7 @@ public class ComputeEngineImp implements ComputationApi {
             However, field and record delimiters are required and should be non-empty.
             */
             if (request.getFieldDelim() == null || request.getFieldDelim().equals("") ||
-                request.getRecordDelim() == null || request.getFieldDelim().equals("")
+                request.getRecordDelim() == null || request.getRecordDelim().equals("")
             ) {
                 return new ComputeResponseImp(null, ComputeResponseCode.MISSING_DELIMITER);
             }
