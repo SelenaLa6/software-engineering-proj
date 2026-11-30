@@ -53,6 +53,13 @@ public class ComputeEngineImp implements ComputationApi {
                 ComputeResponseCode.SUCCESS
             ); 
 
+        } catch (IllegalArgumentException e) {
+        
+            return new ComputeResponseImp(
+                null,
+                ComputeResponseCode.ILLEGAL_INPUT
+            );
+            
         } catch (Exception e) {
 
             return new ComputeResponseImp(
@@ -68,25 +75,23 @@ public class ComputeEngineImp implements ComputationApi {
     Map.Entry is used to keep both input & output together for formatting purposes.
     */
     private Function<Integer, Map.Entry<Integer,Integer>> mapNthDigit = (n) -> {
-        
+        if (n < 1) {
+            throw new IllegalArgumentException("Argument must be positive integer");
+        }
         Integer nthDigit = getNthDigit(n);
         Map.Entry<Integer,Integer> pair = Map.entry(n, nthDigit);
-        
         return pair;
     };
 
     private Integer getNthDigit(Integer n) {
-        
         Integer currentNum = 1;
         String numStr = "" + currentNum;
 
         for (int i = 1; i < n; i++) {
             numStr = numStr.substring(1);
-            
             if (numStr.isEmpty()) {
                 numStr = "" + ++currentNum;
             }
-
         }
 
         return Integer.parseInt("" + numStr.charAt(0));
