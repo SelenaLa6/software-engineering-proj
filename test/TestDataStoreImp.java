@@ -30,6 +30,7 @@ public class TestDataStoreImp {
         // Create a test file for loading
         String loadFilename = "load-test-file.txt";
         File loadFile = new File(loadFilename);
+        loadFile.createNewFile();
         loadFile.deleteOnExit();
 
         // Initialize the load file with some input data
@@ -61,6 +62,7 @@ public class TestDataStoreImp {
         // Create a test file for storing
         String storeFilename = "store-test-file.txt";
         File storeFile = new File(storeFilename);
+        storeFile.createNewFile();
         storeFile.deleteOnExit();
 
         // Client asks to write some data to some file.

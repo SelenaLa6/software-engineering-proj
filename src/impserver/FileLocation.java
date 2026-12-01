@@ -34,4 +34,9 @@ public class FileLocation implements DataLocation {
         }
     }
 
+    @Override
+    public boolean exists() {
+        return wrappedFile.exists();
+    }
+
 }

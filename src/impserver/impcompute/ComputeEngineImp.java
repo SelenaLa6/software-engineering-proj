@@ -15,6 +15,24 @@ public class ComputeEngineImp implements ComputationApi {
     
         try {
 
+            if (request == null ) {
+                return new ComputeResponseImp(null, ComputeResponseCode.MISSING_PARAMETER_OR_INFO, "Missing request");
+            }
+            if (request.getInputData() == null) {
+                return new ComputeResponseImp(null, ComputeResponseCode.MISSING_PARAMETER_OR_INFO, "Missing input data");
+            }
+
+            /*
+            Block delimiters are not checked; they are optional.
+            However, field and record delimiters are required and should be non-empty.
+            */
+            if (request.getFieldDelim() == null || request.getFieldDelim().equals("")) {
+                return new ComputeResponseImp(null, ComputeResponseCode.MISSING_DELIMITER, "Missing field delimiter");
+            }
+            if (request.getRecordDelim() == null || request.getRecordDelim().equals("")) {
+                return new ComputeResponseImp(null, ComputeResponseCode.MISSING_DELIMITER, "Missing record delimiter");
+            }
+
             FormatBuilder fb = new FormatBuilder()
                 .setFieldDelim(request.getFieldDelim())
                 .setOpenBlockDelim(request.getOpenBlockDelim())
@@ -37,12 +55,13 @@ public class ComputeEngineImp implements ComputationApi {
                 ComputeResponseCode.SUCCESS
             ); 
 
+        } catch (IllegalArgumentException e) {
+        
+            return new ComputeResponseImp(null, ComputeResponseCode.ILLEGAL_INPUT, e.getMessage());
+            
         } catch (Exception e) {
 
-            return new ComputeResponseImp(
-                null,
-                ComputeResponseCode.FAILURE
-            );
+            return new ComputeResponseImp(null, ComputeResponseCode.FAILURE, e.getMessage());
 
         }
 
@@ -52,26 +71,23 @@ public class ComputeEngineImp implements ComputationApi {
     Map.Entry is used to keep both input & output together for formatting purposes.
     */
     private Function<Integer, Map.Entry<Integer,Integer>> mapNthDigit = (n) -> {
-        
+        if (n < 1) {
+            throw new IllegalArgumentException("Argument must be a positive integer");
+        }
         Integer nthDigit = getNthDigit(n);
         Map.Entry<Integer,Integer> pair = Map.entry(n, nthDigit);
-        
         return pair;
     };
 
     private Integer getNthDigit(Integer n) {
-        
         Integer currentNum = 1;
         String numStr = "" + currentNum;
 
-        for (int i = 0; i < n; i++) {
-            
+        for (int i = 1; i < n; i++) {
             numStr = numStr.substring(1);
-            
             if (numStr.isEmpty()) {
-                numStr = "" + currentNum++;
+                numStr = "" + ++currentNum;
             }
-
         }
 
         return Integer.parseInt("" + numStr.charAt(0));
@@ -80,7 +96,7 @@ public class ComputeEngineImp implements ComputationApi {
     /*
     Builder for the format function, since delimiters will differ between jobs.
     */
-    public class FormatBuilder {
+    private class FormatBuilder {
 
         private String fieldDelim;
         private String recordDelim;
@@ -109,22 +125,26 @@ public class ComputeEngineImp implements ComputationApi {
 
         public Function<Map.Entry<Integer,Integer>,String> build() {
 
-            StringBuilder sb = new StringBuilder()
-                .append(openBlockDelim)
-                .append("%d")
-                .append(fieldDelim)
-                .append("%d")
-                .append(closeBlockDelim)
-                .append(recordDelim);
+            try {
+                StringBuilder sb = new StringBuilder()
+                    .append(openBlockDelim)
+                    .append("%d")
+                    .append(fieldDelim)
+                    .append("%d")
+                    .append(closeBlockDelim)
+                    .append(recordDelim);
 
-            return (pair) -> {
-                String format = new String(sb);
-                return String.format(
-                    format,
-                    pair.getKey(),
-                    pair.getValue()
-                );
-            };
+                return (pair) -> {
+                    String format = new String(sb);
+                    return String.format(
+                        format,
+                        pair.getKey(),
+                        pair.getValue()
+                    );
+                };
+            } catch (Exception e) {
+                throw e;
+            }
 
         }
 

@@ -5,5 +5,6 @@ public interface LoadDataResponse {
 
     LoadResponseCode getResponseCode();
     Collection<Integer> getData();
+    String getMessage();
 
 }

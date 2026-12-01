@@ -31,6 +31,11 @@ class InMemDataStore implements DataStoreApi {
             public Collection<Integer> getData() {
                 return loadedData;
             }
+
+            @Override
+            public String getMessage() {
+                throw new UnsupportedOperationException("Unimplemented method 'getMessage'");
+            }
         };
         return response;
     }
@@ -50,6 +55,11 @@ class InMemDataStore implements DataStoreApi {
             @Override
             public StoreResponseCode getResponseCode() {
                 return StoreResponseCode.SUCCESS;
+            }
+
+            @Override
+            public String getMessage() {
+                throw new UnsupportedOperationException("Unimplemented method 'getMessage'");
             }
         };
         return response;

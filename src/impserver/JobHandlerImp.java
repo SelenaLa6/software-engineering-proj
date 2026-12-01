@@ -31,17 +31,41 @@ public class JobHandlerImp implements JobHandlerApi {
 
     /*
     Only returns response code of SUCCESS if all steps of process were also successful.
-    No response codes with more info yet, like if file didn't exist.
     */
     public SubmitJobResponse runJob(SubmitJobRequest request) {
 
-        // Ask DataStore to load
-        LoadDataRequest loadReq = new LoadDataRequestImp(request.getSource());
-        LoadDataResponse loadResp = dataStore.load(loadReq);
+        try {
 
-        // If successfully loaded, try to pass to ComputeEngine
-        if (loadResp.getResponseCode().successful) {
+            if (dataStore == null) {
+                return new SubmitJobResponseImp(JobResponseCode.MISSING_API, "Missing data store API");
+            }
+            if (computeEngine == null) {
+                return new SubmitJobResponseImp(JobResponseCode.MISSING_API, "Missing compute engine API");
+            }
 
+            if (request == null) {
+                return new SubmitJobResponseImp(JobResponseCode.MISSING_PARAMETER_OR_INFO, "Missing request");
+            }
+            if (request.getSource() == null) {
+                return new SubmitJobResponseImp(JobResponseCode.MISSING_PARAMETER_OR_INFO, "Missing input source");
+            }
+            if (request.getDestination() == null) {
+                return new SubmitJobResponseImp(JobResponseCode.MISSING_PARAMETER_OR_INFO, "Missing output destination");
+            }
+            if (request.getDelimiters() == null) {
+                return new SubmitJobResponseImp(JobResponseCode.MISSING_PARAMETER_OR_INFO, "Missing delimiters");
+            }
+
+            // Ask DataStore to load
+            LoadDataRequest loadReq = new LoadDataRequestImp(request.getSource());
+            LoadDataResponse loadResp = dataStore.load(loadReq);
+
+            //  Check if data was loaded correctly
+            if (!loadResp.getResponseCode().successful) {
+                return new SubmitJobResponseImp(JobResponseCode.LOAD_FAILURE, loadResp.getMessage());
+            }
+            
+            // If successfully loaded, try to pass to ComputeEngine
             List<String> delims = request.getDelimiters();
 
             /*
@@ -64,34 +88,39 @@ public class JobHandlerImp implements JobHandlerApi {
 
             ComputeResponse computeResp = computeEngine.compute(computeReq);
 
-            // If successfully computed, ask DataStore to store
-            if (computeResp.getResponseCode().successful) {
-
-                Collection<String> output = computeResp.getOutput();
-
-                StoreDataRequest storeReq = new StoreDataRequestImp(
-                    request.getDestination(),
-                    output);
-
-                StoreDataResponse storeResp = dataStore.store(storeReq);
-
-                // If successfully stored, job was run successfully
-                if (storeResp.getResponseCode().successful) {
-                    return new SubmitJobResponseImp(JobResponseCode.SUCCESS);
-                }
-
+            // Check if computation occurred successfully
+            if (!computeResp.getResponseCode().successful) {
+                return new SubmitJobResponseImp(JobResponseCode.COMPUTE_FAILURE, computeResp.getMessage());
             }
 
+            // If successfully computed, ask DataStore to store
+            Collection<String> output = computeResp.getOutput();
+
+            StoreDataRequest storeReq = new StoreDataRequestImp(
+                request.getDestination(),
+                output);
+
+            StoreDataResponse storeResp = dataStore.store(storeReq);
+
+            // Check if data was stored correctly
+            if (!storeResp.getResponseCode().successful) {
+                return new SubmitJobResponseImp(JobResponseCode.STORE_FAILURE, storeResp.getMessage());
+            } else {
+                return new SubmitJobResponseImp(JobResponseCode.SUCCESS);
+            }
+        
+        } catch (Exception e) {
+
+            return new SubmitJobResponseImp(JobResponseCode.FAILURE, e.getMessage());
+        
         }
 
-        // Otherwise, job failed
-        return new SubmitJobResponseImp(JobResponseCode.FAILURE);
     }
 
     /*
     Used to prevent IndexOutOfBoundsException when accessing delimiters
     from a List in order to construct a ComputeRequest.
-    null is used to represent a missing delimiter.
+    null is interpreted as a missing delimiter.
     */
     private String getDelimSafely(List<String> delims, int i) {
 

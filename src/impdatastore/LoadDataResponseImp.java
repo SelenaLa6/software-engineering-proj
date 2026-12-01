@@ -8,10 +8,16 @@ public class LoadDataResponseImp implements LoadDataResponse {
 
     private Collection<Integer> data;
     private LoadResponseCode responseCode;
+    private String message;
 
-    public LoadDataResponseImp(Collection<Integer> data, LoadResponseCode responseCode) {
+    public LoadDataResponseImp(Collection<Integer> data, LoadResponseCode responseCode, String message) {
         this.data = data;
         this.responseCode = responseCode;
+        this.message = message;
+    }
+    
+    public LoadDataResponseImp(Collection<Integer> data, LoadResponseCode responseCode) {
+        this(data, responseCode, "");
     }
 
     @Override
@@ -24,6 +30,8 @@ public class LoadDataResponseImp implements LoadDataResponse {
         return data;
     }
     
-
+    public String getMessage() {
+        return message;
+    }
 
 }
