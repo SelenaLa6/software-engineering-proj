@@ -33,6 +33,10 @@ repositories {
     mavenCentral()
 }
 
+def grpcVersion = '1.59.1'
+def protobufVersion = '3.25.1'
+def protocVersion = protobufVersion
+
 dependencies {
     testImplementation('org.junit.jupiter:junit-jupiter:5.14.4')
 	testRuntimeOnly('org.junit.platform:junit-platform-launcher')
@@ -42,6 +46,13 @@ dependencies {
 	// testCompile "org.mockito:mockito-inline:+"
 	testImplementation('fr.inria.gforge.spoon:spoon-core:10.4.0')
 	implementation('com.google.code.gson:gson:2.13.1')
+
+	implementation "io.grpc:grpc-protobuf:${grpcVersion}"
+    implementation "io.grpc:grpc-services:${grpcVersion}"
+    implementation "io.grpc:grpc-stub:${grpcVersion}"
+	runtimeOnly "io.grpc:grpc-netty-shaded:${grpcVersion}"
+    testImplementation "io.grpc:grpc-testing:${grpcVersion}"
+    testImplementation "io.grpc:grpc-inprocess:${grpcVersion}"
 }
 
 test {
