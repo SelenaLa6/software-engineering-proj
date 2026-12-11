@@ -24,7 +24,7 @@ public class TestUser {
 		SubmitJobRequest req = new SubmitJobRequestImp(
 			new FileLocation(inputPath),
 			new FileLocation(outputPath),
-			List.of(delimiter+"")
+			List.of(delimiter+"", "\n")
 		);
 		coordinator.runJob(req);
 	}
