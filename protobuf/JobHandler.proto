@@ -6,7 +6,10 @@ message SubmitJobRequest {
         ConInput cinput = 2;
     }
     optional string destination = 3;
-    repeated string delimiters = 4;
+    optional string fieldDelim = 4 [default = ","];
+    optional string recordDelim = 5 [default = ";"];
+    optional string openDelim = 6 [default = ""];
+    optional string closeDelim = 7 [default = ""];
 }
 
 message ConInput {
