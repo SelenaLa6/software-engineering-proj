@@ -65,6 +65,7 @@ public class JobHandlerMultiThread extends AbstractJobHandler implements JobHand
             List<Future<ComputeResponse>> results = new ArrayList<>();
             Iterator<Integer> inputs = loadResp.getData().iterator();
 
+            // Splits inputs to compute in multiple threads
             while(inputs.hasNext()) {
                 Collection<Integer> threadInput = new ArrayList<>();
                 while (inputs.hasNext() && threadInput.size() < MAX_COMPUTE_INPUT) {
@@ -75,6 +76,7 @@ public class JobHandlerMultiThread extends AbstractJobHandler implements JobHand
 
             Collection<String> outputData = new ArrayList<>();
 
+            // Collects outputs from every run thread into single collection
             for (Future<ComputeResponse> future : results) {
                 try {
                     ComputeResponse threadComputeResp = future.get();
