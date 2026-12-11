@@ -18,3 +18,5 @@ gradle-app.setting
 *.class
 
 .settings
+.classpath
+.project
