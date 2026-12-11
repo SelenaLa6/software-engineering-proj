@@ -1,9 +1,16 @@
 package impserver;
 
 message SubmitJobRequest {
-    optional string source = 1;
-    optional string destination = 2;
-    repeated string delimiters = 3;
+    oneof sources {
+        string source = 1;
+        ConInput cinput = 2;
+    }
+    optional string destination = 3;
+    repeated string delimiters = 4;
+}
+
+message ConInput {
+    repeated int32 = 1;
 }
 
 message SubmitJobResponse {
