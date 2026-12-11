@@ -65,9 +65,6 @@ public class DataStoreImp implements DataStoreApi {
             if (request.getStoreLocation() == null) {
                 return new StoreDataResponseImp(StoreResponseCode.MISSING_PARAMETER_OR_INFO, "Missing DataLocation");
             }
-            if (!request.getStoreLocation().exists()) {
-                return new StoreDataResponseImp(StoreResponseCode.LOCATION_NOT_FOUND, "Specified location does not exist");
-            }
 
             Collection<String> dataToWrite = request.getData();
             write(request.getStoreLocation(), dataToWrite);

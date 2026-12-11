@@ -25,9 +25,7 @@ public class ManualTestingFramework {
         ComputationApi computeEngine = new ComputeEngineImp();
         JobHandlerApi jobHandler = new JobHandlerImp(dataStore, computeEngine);
 
-        new File(INPUT).createNewFile();
         new File(INPUT).deleteOnExit();
-        new File(OUTPUT).createNewFile();
         new File(OUTPUT).deleteOnExit();
 
         SubmitJobRequest req = new SubmitJobRequestImp(
