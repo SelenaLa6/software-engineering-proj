@@ -1,5 +1,14 @@
 package impserver;
 
+import java.util.ArrayList;
+import java.util.Collection;
+import java.util.Iterator;
+import java.util.List;
+import java.util.concurrent.ExecutorService;
+import java.util.concurrent.Executors;
+import java.util.concurrent.Future;
+import java.util.stream.Stream;
+
 import project.datastore.DataStoreApi;
 import project.datastore.LoadDataResponse;
 import project.datastore.StoreDataResponse;
@@ -13,6 +22,7 @@ import project.server.computation.ComputeResponse;
 public class JobHandlerMultiThread extends AbstractJobHandler implements JobHandlerApi{
 
     private static final int MAX_THREADS = 4;
+    private static final int MAX_COMPUTE_INPUT = 3;
 
     public JobHandlerMultiThread(DataStoreApi dataStore, ComputationApi computeEngine) {
         super(dataStore, computeEngine);
@@ -50,15 +60,35 @@ public class JobHandlerMultiThread extends AbstractJobHandler implements JobHand
             null delimiter is effectively an empty string.
             May want to change how delimiters are handled in SubmitJobRequest.
             */
-            ComputeResponse computeResp = compute(loadResp.getData(), request.getDelimiters());
-            
 
-            // Check if computation occurred successfully
-            if (!computeResp.getResponseCode().successful) {
-                return new SubmitJobResponseImp(JobResponseCode.COMPUTE_FAILURE, computeResp.getMessage());
+            ExecutorService threadPool = Executors.newFixedThreadPool(MAX_THREADS);
+            List<Future<ComputeResponse>> results = new ArrayList<>();
+            Iterator<Integer> inputs = loadResp.getData().iterator();
+
+            while(inputs.hasNext()) {
+                Collection<Integer> threadInput = new ArrayList<>();
+                while (inputs.hasNext() && threadInput.size() < MAX_COMPUTE_INPUT) {
+                    threadInput.add(inputs.next());
+                }
+                results.add(threadPool.submit(() -> compute(threadInput, request.getDelimiters())));
             }
 
-            StoreDataResponse storeResp = storeOutputData(computeResp.getOutput(), request.getDestination());
+            Collection<String> outputData = new ArrayList<>();
+
+            for (Future<ComputeResponse> future : results) {
+                try {
+                    ComputeResponse threadComputeResp = future.get();
+                    if (threadComputeResp.getResponseCode().successful) {
+                        outputData.addAll(threadComputeResp.getOutput());
+                    } else {
+                        return new SubmitJobResponseImp(JobResponseCode.COMPUTE_FAILURE, threadComputeResp.getMessage());
+                    }
+                } catch (Exception e) {
+                    throw new RuntimeException();
+                }
+            }
+
+            StoreDataResponse storeResp = storeOutputData(outputData, request.getDestination());
 
             // Check if data was stored correctly
             if (!storeResp.getResponseCode().successful) {
