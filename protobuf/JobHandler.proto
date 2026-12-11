@@ -1,0 +1,27 @@
+package impserver;
+
+message SubmitJobRequest {
+    optional string source = 1;
+    optional string destination = 2;
+    repeated string delimiters = 3;
+}
+
+message SubmitJobResponse {
+    optional JobResponseCode responseCode = 1;
+    optional string message = 2;
+}
+
+enum JobResponseCode {
+    UNKNOWN = 0;
+    SUCCESS = 1;
+    FAILURE = 2;
+    MISSING_PARAMETER_OR_INFO = 3;
+    LOAD_FAILURE = 4;
+    COMPUTE_FAILURE = 5;
+    STORE_FAILURE = 6;
+    MISSING_API = 7;
+}
+
+service RunJobService {
+    rpc runJob (SubmitJobRequest) returns (SubmitJobResponse) {}
+}
