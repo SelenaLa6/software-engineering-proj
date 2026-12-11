@@ -12,6 +12,8 @@ import project.server.computation.ComputeResponse;
 
 public class JobHandlerMultiThread extends AbstractJobHandler implements JobHandlerApi{
 
+    private static final int MAX_THREADS = 4;
+
     public JobHandlerMultiThread(DataStoreApi dataStore, ComputationApi computeEngine) {
         super(dataStore, computeEngine);
     }
