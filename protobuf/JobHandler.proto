@@ -10,7 +10,7 @@ message SubmitJobRequest {
 }
 
 message ConInput {
-    repeated int32 = 1;
+    repeated int32 values = 1;
 }
 
 message SubmitJobResponse {
