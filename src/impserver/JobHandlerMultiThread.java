@@ -65,12 +65,16 @@ public class JobHandlerMultiThread extends AbstractJobHandler implements JobHand
             Iterator<Integer> inputs = loadResp.getData().iterator();
 
             // Splits inputs to compute in multiple threads
-            while(inputs.hasNext()) {
-                Collection<Integer> threadInput = new ArrayList<>();
-                while (inputs.hasNext() && threadInput.size() < MAX_COMPUTE_INPUT) {
-                    threadInput.add(inputs.next());
+            try {
+                while(inputs.hasNext()) {
+                    Collection<Integer> threadInput = new ArrayList<>();
+                    while (inputs.hasNext() && threadInput.size() < MAX_COMPUTE_INPUT) {
+                        threadInput.add(inputs.next());
+                    }
+                    results.add(threadPool.submit(() -> compute(threadInput, request.getDelimiters())));
                 }
-                results.add(threadPool.submit(() -> compute(threadInput, request.getDelimiters())));
+            } finally {
+                threadPool.shutdown();
             }
 
             Collection<String> outputData = new ArrayList<>();
