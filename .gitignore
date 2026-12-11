@@ -16,3 +16,5 @@ gradle-app.setting
 
 # Compiled Java class files
 *.class
+
+.settings
