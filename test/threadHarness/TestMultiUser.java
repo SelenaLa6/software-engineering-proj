@@ -14,7 +14,7 @@ import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 
 import impdatastore.DataStoreImp;
-import impserver.JobHandlerImp;
+import impserver.JobHandlerMultiThread;
 import impserver.impcompute.ComputeEngineImp;
 import project.server.JobHandlerApi;
 
@@ -24,7 +24,7 @@ public class TestMultiUser {
 	
 	@BeforeEach
 	public void initializeComputeEngine() {
-		coordinator = new JobHandlerImp(new DataStoreImp(), new ComputeEngineImp());
+		coordinator = new JobHandlerMultiThread(new DataStoreImp(), new ComputeEngineImp());
 	}
 
 	@Test
