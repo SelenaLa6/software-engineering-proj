@@ -1,16 +1,21 @@
 package impserver;
 
+import java.util.ArrayList;
 import java.util.Collection;
 import java.util.List;
 
 import impdatastore.LoadDataRequestImp;
+import impdatastore.LoadDataResponseImp;
 import impdatastore.StoreDataRequestImp;
+import impdatastore.StoreDataResponseImp;
 import impserver.impcompute.ComputeRequestImp;
 import project.datastore.DataStoreApi;
 import project.datastore.LoadDataRequest;
 import project.datastore.LoadDataResponse;
+import project.datastore.LoadResponseCode;
 import project.datastore.StoreDataRequest;
 import project.datastore.StoreDataResponse;
+import project.datastore.StoreResponseCode;
 import project.server.DataLocation;
 import project.server.JobResponseCode;
 import project.server.SubmitJobRequest;
@@ -51,6 +56,13 @@ public abstract class AbstractJobHandler {
     }
 
     protected LoadDataResponse loadInputData(DataLocation location) {
+        if (location instanceof StringList) {
+            Collection<Integer> data = new ArrayList<>();
+            for (String item : ((StringList) location).readValues()) {
+                data.add(Integer.parseInt(item));
+            }
+            return new LoadDataResponseImp(data, LoadResponseCode.SUCCESS);
+        }
         LoadDataRequest loadReq = new LoadDataRequestImp(location);
         return dataStore.load(loadReq);
     }
@@ -75,6 +87,10 @@ public abstract class AbstractJobHandler {
     }
 
     protected StoreDataResponse storeOutputData(Collection<String> output, DataLocation location) {
+        if (location instanceof StringList) {
+            ((StringList) location).writeValues(output);
+            return new StoreDataResponseImp(StoreResponseCode.SUCCESS);
+        }
         StoreDataRequest storeReq = new StoreDataRequestImp(location, output);
         return dataStore.store(storeReq);
     }
