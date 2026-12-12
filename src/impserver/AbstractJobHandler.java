@@ -40,12 +40,12 @@ public abstract class AbstractJobHandler {
 
     // null means request is valid; returning a response indicates invalid request
     protected SubmitJobResponse validateRequest(SubmitJobRequest request) {
-        if (dataStore == null) {
-            return new SubmitJobResponseImp(JobResponseCode.MISSING_API, "Missing data store API");
-        }
-        // else if (computeEngine == null) {
-        //     return new SubmitJobResponseImp(JobResponseCode.MISSING_API, "Missing compute engine API");
+        // if (dataStore == null) {
+        //     return new SubmitJobResponseImp(JobResponseCode.MISSING_API, "Missing data store API");
         // }
+        if (computeEngine == null) {
+            return new SubmitJobResponseImp(JobResponseCode.MISSING_API, "Missing compute engine API");
+        }
 
         if (request == null) {
             return new SubmitJobResponseImp(JobResponseCode.MISSING_PARAMETER_OR_INFO, "Missing request");
