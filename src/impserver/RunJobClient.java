@@ -51,11 +51,15 @@ public class RunJobClient {
         try {
             Iterator<String> argIte = Arrays.stream(args).iterator();
             SubmitJobRequest.Builder builder = SubmitJobRequest.newBuilder();
-
+            boolean skipFlag = false;
+            String flag = "";
             while (argIte.hasNext()) {
-                String flag = argIte.next();
-                if (!flag.matches("^-")) {
-                    System.err.println("Error: Expected argument flag.");
+                if (!skipFlag) {
+                    flag = argIte.next();
+                    skipFlag = false;
+                }
+                if (!flag.matches("^-.*")) {
+                    System.err.println("Error: Expected argument flag, got " + flag + " instead.");
                     return;
                 }
                 switch (flag) {
@@ -63,14 +67,16 @@ public class RunJobClient {
                         ConInput.Builder cinBuilder = ConInput.newBuilder();
                         while (argIte.hasNext()) {
                             String token = argIte.next();
-                            if (token.matches("^-")) {
+                            if (token.matches("^-.*")) {
                                 flag = token;
+                                skipFlag = true;
                                 break;
                             } else {
                                 cinBuilder.addValues(Integer.parseInt(token));
                             }
                         }
                         builder.setCinput(cinBuilder);
+                        break;
                     case "-s":
                         builder.setSource(argIte.next());
                         break;
