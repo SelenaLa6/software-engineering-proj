@@ -8,5 +8,6 @@ public interface DataLocation {
     public Reader getReader();
     public Writer getWriter();
     public boolean exists();
+    public String getName();
 
 }

@@ -53,5 +53,11 @@ public class StringList implements DataLocation{
         }
         return newList;
     }
+
+    @Override
+    public String getName() {
+        // TODO Auto-generated method stub
+        throw new UnsupportedOperationException("Unimplemented method 'getName'");
+    }
     
 }
