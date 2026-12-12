@@ -11,12 +11,12 @@ message LoadFileDataResponse {
 }
 
 enum LoadResponseCode {
-    UNKNOWN = 0;
-    SUCCESS = 1;
-    FAILURE = 2;
-    LOCATION_NOT_FOUND = 3;
-    MISSING_PARAMETER_OR_INFO = 4;
-    INCOMPATIBLE_DATA_LOCATION = 5;
+    LOAD_UNKNOWN = 0;
+    LOAD_SUCCESS = 1;
+    LOAD_FAILURE = 2;
+    LOAD_LOCATION_NOT_FOUND = 3;
+    LOAD_MISSING_PARAMETER_OR_INFO = 4;
+    LOAD_INCOMPATIBLE_DATA_LOCATION = 5;
 }
 
 message StoreFileDataRequest {
@@ -30,12 +30,12 @@ message StoreFileDataResponse {
 }
 
 enum StoreResponseCode {
-    UNKNOWN = 0;
-    SUCCESS = 1;
-    FAILURE = 2;
-    LOCATION_NOT_FOUND = 3;
-    MISSING_PARAMETER_OR_INFO = 4;
-    INCOMPATIBLE_DATA_LOCATION = 5;
+    STORE_UNKNOWN = 0;
+    STORE_SUCCESS = 1;
+    STORE_FAILURE = 2;
+    STORE_LOCATION_NOT_FOUND = 3;
+    STORE_MISSING_PARAMETER_OR_INFO = 4;
+    STORE_INCOMPATIBLE_DATA_LOCATION = 5;
 }
 
 service LoadDataService {
