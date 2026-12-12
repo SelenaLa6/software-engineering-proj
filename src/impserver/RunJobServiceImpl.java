@@ -1,5 +1,8 @@
 package impserver;
 
+import java.util.ArrayList;
+import java.util.List;
+
 import impdatastore.DataStoreImp;
 import impserver.JobHandler.JobResponseCode;
 import impserver.JobHandler.SubmitJobRequest;
@@ -7,6 +10,7 @@ import impserver.JobHandler.SubmitJobResponse;
 import impserver.RunJobServiceGrpc.RunJobServiceImplBase;
 import impserver.impcompute.ComputeEngineImp;
 import io.grpc.stub.StreamObserver;
+import project.server.DataLocation;
 
 public class RunJobServiceImpl extends RunJobServiceImplBase {
 
@@ -56,8 +60,32 @@ public class RunJobServiceImpl extends RunJobServiceImplBase {
     }
 
     private project.server.SubmitJobRequest parseFromProto(SubmitJobRequest request) {
-        // TODO: implement
-        return null;
+        
+        DataLocation source;
+        DataLocation destination;
+        List<String> delimiters = new ArrayList<>();
+    
+        // Parse source
+        if (request.hasSource()) {
+            source = new FileLocation(request.getSource());
+        } else {
+            source = new StringList();
+            for (Integer n : request.getCinput().getValuesList()) {
+                ((StringList)source).writeValue(n+"");
+            }
+        }
+
+        // Parse destination
+        destination = new FileLocation(request.getDestination());
+
+        // Parse delimiters
+        delimiters.add(request.getFieldDelim());
+        delimiters.add(request.getRecordDelim());
+        delimiters.add(request.getOpenDelim());
+        delimiters.add(request.getCloseDelim());
+
+        return new SubmitJobRequestImp(source, destination, delimiters);
+
     }
 
 }
