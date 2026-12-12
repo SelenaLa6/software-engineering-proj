@@ -3,7 +3,6 @@ package impserver;
 import java.util.ArrayList;
 import java.util.List;
 
-import impdatastore.DataStoreImp;
 import impserver.JobHandler.JobResponseCode;
 import impserver.JobHandler.SubmitJobRequest;
 import impserver.JobHandler.SubmitJobResponse;
@@ -19,7 +18,7 @@ public class RunJobServiceImpl extends RunJobServiceImplBase {
 
         project.server.SubmitJobRequest parsedReq = parseFromProto(request);
 
-        project.server.SubmitJobResponse serverResp = new JobHandlerImp(new DataStoreImp(), new ComputeEngineImp()).runJob(parsedReq);
+        project.server.SubmitJobResponse serverResp = new JobHandlerImp(null, new ComputeEngineImp()).runJob(parsedReq);
 
         JobResponseCode responseCode;
         switch (serverResp.getResponseCode()) {
