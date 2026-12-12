@@ -55,7 +55,7 @@ public class LoadDataClient {
                 
             }
 
-            return new LoadDataResponseImp(protoResp.getDataList(), responseCode);
+            return new LoadDataResponseImp(protoResp.getDataList(), responseCode, protoResp.getMessage());
 
         } catch (StatusRuntimeException e) {
             return new LoadDataResponseImp(null, LoadResponseCode.FAILURE, e.getMessage());
