@@ -84,26 +84,28 @@ public class DataStoreImp implements DataStoreApi {
     }
 
     private Collection<Integer> read(DataLocation dl) throws IOException {
-        
-        Reader reader = dl.getReader();
 
         try {
 
             if (dl instanceof FileLocation) {
 
-                FileReader fileReader = (FileReader) reader;
+                FileReader fileReader = (FileReader) dl.getReader();
                 Collection<Integer> data = new ArrayList<>();
                 String token = "";
 
-                while (fileReader.ready()) {
-                    Character c = Character.toChars(fileReader.read())[0];
-                    if (Character.isDigit(c)) {
-                        token = token + c;
-                    } else if (!token.isEmpty()) {
-                        Integer num = Integer.parseInt(token);
-                        data.add(num);
-                        token = "";
+                try {
+                    while (fileReader.ready()) {
+                        Character c = Character.toChars(fileReader.read())[0];
+                        if (Character.isDigit(c)) {
+                            token = token + c;
+                        } else if (!token.isEmpty()) {
+                            Integer num = Integer.parseInt(token);
+                            data.add(num);
+                            token = "";
+                        }
                     }
+                } finally {
+                    fileReader.close();
                 }
 
                 if (!token.isEmpty()) {
@@ -111,7 +113,7 @@ public class DataStoreImp implements DataStoreApi {
                     data.add(num);
                 }
 
-                fileReader.close();
+                
                 return data;
 
             } else if (dl instanceof StringList) {
@@ -130,8 +132,6 @@ public class DataStoreImp implements DataStoreApi {
 
         } catch (Exception e) {
             throw e;
-        } finally {
-            reader.close();
         }
     }
 
