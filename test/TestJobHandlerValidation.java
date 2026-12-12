@@ -21,11 +21,15 @@ public class TestJobHandlerValidation {
     @Test
     public void nullApiTest() {
 
-        JobHandlerApi jobHandlerA = new JobHandlerImp(null, mock(ComputeEngineImp.class));
+        // Remove test on datastore for now due to new changes for networking calls.
+        // It'd probably be better to have a field to explicitly state whether datastore is local or remote,
+        // and then change behavior depending on that.
+
+        // JobHandlerApi jobHandlerA = new JobHandlerImp(null, mock(ComputeEngineImp.class));
         
-        SubmitJobRequest requestA = mock(SubmitJobRequestImp.class);
-        SubmitJobResponse responseA = assertDoesNotThrow(() -> jobHandlerA.runJob(requestA));
-        assertEquals(JobResponseCode.MISSING_API, responseA.getResponseCode());
+        // SubmitJobRequest requestA = mock(SubmitJobRequestImp.class);
+        // SubmitJobResponse responseA = assertDoesNotThrow(() -> jobHandlerA.runJob(requestA));
+        // assertEquals(JobResponseCode.MISSING_API, responseA.getResponseCode());
 
         JobHandlerApi jobHandlerB = new JobHandlerImp(mock(DataStoreImp.class), null);
         

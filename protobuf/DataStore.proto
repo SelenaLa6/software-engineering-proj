@@ -1,0 +1,47 @@
+package impdatastore;
+
+message LoadFileDataRequest {
+    optional string filename = 1;
+}
+
+message LoadFileDataResponse {
+    repeated int32 data = 1;
+    optional LoadResponseCode responseCode = 2;
+    optional string message = 3;
+}
+
+enum LoadResponseCode {
+    LOAD_UNKNOWN = 0;
+    LOAD_SUCCESS = 1;
+    LOAD_FAILURE = 2;
+    LOAD_LOCATION_NOT_FOUND = 3;
+    LOAD_MISSING_PARAMETER_OR_INFO = 4;
+    LOAD_INCOMPATIBLE_DATA_LOCATION = 5;
+}
+
+message StoreFileDataRequest {
+    optional string filename = 1;
+    repeated string data = 2;
+}
+
+message StoreFileDataResponse {
+    optional StoreResponseCode responseCode = 1;
+    optional string message = 2;
+}
+
+enum StoreResponseCode {
+    STORE_UNKNOWN = 0;
+    STORE_SUCCESS = 1;
+    STORE_FAILURE = 2;
+    STORE_LOCATION_NOT_FOUND = 3;
+    STORE_MISSING_PARAMETER_OR_INFO = 4;
+    STORE_INCOMPATIBLE_DATA_LOCATION = 5;
+}
+
+service LoadDataService {
+    rpc loadData (LoadFileDataRequest) returns (LoadFileDataResponse) {}
+}
+
+service StoreDataService {
+    rpc storeData (StoreFileDataRequest) returns (StoreFileDataResponse) {}
+}

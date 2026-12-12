@@ -1,0 +1,37 @@
+package impserver;
+
+message SubmitJobRequest {
+    oneof sources {
+        string source = 1;
+        ConInput cinput = 2;
+    }
+    optional string destination = 3;
+    optional string fieldDelim = 4 [default = ","];
+    optional string recordDelim = 5 [default = ";"];
+    optional string openDelim = 6 [default = ""];
+    optional string closeDelim = 7 [default = ""];
+}
+
+message ConInput {
+    repeated int32 values = 1;
+}
+
+message SubmitJobResponse {
+    optional JobResponseCode responseCode = 1;
+    optional string message = 2;
+}
+
+enum JobResponseCode {
+    UNKNOWN = 0;
+    SUCCESS = 1;
+    FAILURE = 2;
+    MISSING_PARAMETER_OR_INFO = 3;
+    LOAD_FAILURE = 4;
+    COMPUTE_FAILURE = 5;
+    STORE_FAILURE = 6;
+    MISSING_API = 7;
+}
+
+service RunJobService {
+    rpc runJob (SubmitJobRequest) returns (SubmitJobResponse) {}
+}
