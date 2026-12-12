@@ -7,6 +7,7 @@ import java.util.ArrayList;
 import java.util.Collection;
 
 import impserver.FileLocation;
+import impserver.StringList;
 import project.datastore.DataStoreApi;
 import project.datastore.LoadDataRequest;
 import project.datastore.LoadDataResponse;
@@ -113,6 +114,16 @@ public class DataStoreImp implements DataStoreApi {
                 fileReader.close();
                 return data;
 
+            } else if (dl instanceof StringList) {
+
+                Collection<Integer> data = new ArrayList<>();
+                
+                for (String item : ((StringList) dl).readValues()) {
+                    data.add(Integer.parseInt(item));
+                }
+
+                return data;
+
             } else {
                 throw new IllegalArgumentException("No behavior defined for " + dl.getClass());
             }
@@ -137,6 +148,10 @@ public class DataStoreImp implements DataStoreApi {
                 }
 
                 writer.close();
+
+            } else if (dl instanceof StringList) {
+            
+                ((StringList) dl).writeValues(dataToWrite);
 
             } else {
                 throw new IllegalArgumentException("No behavior defined for " + dl.getClass());
