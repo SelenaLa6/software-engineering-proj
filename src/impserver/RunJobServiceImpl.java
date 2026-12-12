@@ -50,9 +50,9 @@ public class RunJobServiceImpl extends RunJobServiceImplBase {
         }
 
         SubmitJobResponse response = SubmitJobResponse.newBuilder()
-        .setResponseCode(responseCode)
-        .setMessage(serverResp.getMessage())
-        .build();
+            .setResponseCode(responseCode)
+            .setMessage(serverResp.getMessage())
+            .build();
 
         responseObserver.onNext(response);
         responseObserver.onCompleted();
