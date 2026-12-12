@@ -5,7 +5,9 @@ import java.util.Collection;
 import java.util.List;
 import java.util.concurrent.TimeUnit;
 
+import impdatastore.LoadDataRequestImp;
 import impdatastore.LoadDataResponseImp;
+import impdatastore.StoreDataRequestImp;
 import impdatastore.StoreDataResponseImp;
 import impserver.impcompute.ComputeRequestImp;
 import io.grpc.Grpc;
@@ -40,9 +42,10 @@ public abstract class AbstractJobHandler {
     protected SubmitJobResponse validateRequest(SubmitJobRequest request) {
         if (dataStore == null) {
             return new SubmitJobResponseImp(JobResponseCode.MISSING_API, "Missing data store API");
-        } else if (computeEngine == null) {
-            return new SubmitJobResponseImp(JobResponseCode.MISSING_API, "Missing compute engine API");
         }
+        // else if (computeEngine == null) {
+        //     return new SubmitJobResponseImp(JobResponseCode.MISSING_API, "Missing compute engine API");
+        // }
 
         if (request == null) {
             return new SubmitJobResponseImp(JobResponseCode.MISSING_PARAMETER_OR_INFO, "Missing request");
@@ -66,21 +69,26 @@ public abstract class AbstractJobHandler {
             return new LoadDataResponseImp(data, LoadResponseCode.SUCCESS);
         }
 
+        if (dataStore == null) {
+            return loadDataRemotely(location.getName());
+        } else {
+            return dataStore.load(new LoadDataRequestImp(location));
+        }
+
+    }
+
+    private LoadDataResponse loadDataRemotely(String filename) throws Exception {
         LoadDataResponse response;
-        
         ManagedChannel channel = Grpc.newChannelBuilder(dataStoreTarget, InsecureChannelCredentials.create())
             .build();
         try {
             LoadDataClient client = new LoadDataClient(channel);
-            response = client.loadData(location.getName());
+            response = client.loadData(filename);
         } finally {
             channel.shutdownNow().awaitTermination(5, TimeUnit.SECONDS);
         }
-        
         return response;
     }
-
-    
 
     protected ComputeResponse compute(Collection<Integer> input, List<String> delims) {
         ComputeRequest computeReq = new ComputeRequestImp(
@@ -107,8 +115,16 @@ public abstract class AbstractJobHandler {
             return new StoreDataResponseImp(StoreResponseCode.SUCCESS);
         }
         
+        if (dataStore == null) {
+            return storeDataRemotely(output, location);
+        } else {
+            return dataStore.store(new StoreDataRequestImp(location, output));
+        }
+
+    }
+
+    private StoreDataResponse storeDataRemotely(Collection<String> output, DataLocation location) throws Exception {
         StoreDataResponse response;
-        
         ManagedChannel channel = Grpc.newChannelBuilder(dataStoreTarget, InsecureChannelCredentials.create())
             .build();
         try {
@@ -117,9 +133,7 @@ public abstract class AbstractJobHandler {
         } finally {
             channel.shutdownNow().awaitTermination(5, TimeUnit.SECONDS);
         }
-        
         return response;
-
     }
 
     public abstract SubmitJobResponse runJob(SubmitJobRequest request);
