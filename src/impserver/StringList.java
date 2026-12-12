@@ -9,12 +9,12 @@ import java.util.List;
 
 import project.server.DataLocation;
 
-public class IntegerList implements DataLocation{
+public class StringList implements DataLocation{
 
-    private List<Integer> values;
+    private List<String> values;
 
-    public IntegerList() {
-        values = Collections.synchronizedList(new ArrayList<Integer>());
+    public StringList() {
+        values = Collections.synchronizedList(new ArrayList<String>());
     }
 
     @Override
@@ -34,21 +34,21 @@ public class IntegerList implements DataLocation{
         return values != null;
     }
 
-    public Collection<Integer> readValues() {
+    public Collection<String> readValues() {
         return deepCopyInput(values);
     }
 
-    public void writeValue(Integer num) {
+    public void writeValue(String num) {
         values.add(num);
     }
 
-    public void writeValues(Collection<Integer> nums) {
+    public void writeValues(Collection<String> nums) {
         values.addAll(nums);
     }
 
-    private List<Integer> deepCopyInput(List<Integer> originalList) {
-        List<Integer> newList = new ArrayList<>();
-        for (Integer item : originalList) {
+    private List<String> deepCopyInput(List<String> originalList) {
+        List<String> newList = new ArrayList<>();
+        for (String item : originalList) {
             newList.add(item);
         }
         return newList;
